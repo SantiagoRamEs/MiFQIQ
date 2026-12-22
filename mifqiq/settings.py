@@ -76,8 +76,6 @@ INSTALLED_APPS = [
     "professors_fqiq",
     "pwa",
     "drf_spectacular",
-    "rest_framework",
-    "rest_framework.authtoken",
 ]
 
 # MIDDLEWARE
@@ -119,7 +117,7 @@ SOCIALACCOUNT_PROVIDERS = {
 
 # REDIRECTS
 LOGIN_URL = "/"
-LOGIN_REDIRECT_URL = "/completar-perfil/"
+LOGIN_REDIRECT_URL = "post_login_redirect"
 LOGOUT_REDIRECT_URL = "/"
 
 CSRF_TRUSTED_ORIGINS = [
@@ -149,7 +147,18 @@ WSGI_APPLICATION = "mifqiq.wsgi.application"
 
 # DATABASE
 database_url = os.getenv("DATABASE_URL")
-if DEBUG:
+# Use DATABASE_URL locally only when explicitly requested; production always uses it.
+use_database_url = bool(database_url) and (
+    not DEBUG
+    or os.getenv("USE_DATABASE_URL", "").strip().lower()
+    in {"1", "true", "yes", "on"}
+)
+if use_database_url:
+    DATABASES = {
+        "default": dj_database_url.parse(database_url, conn_max_age=600)
+    }
+    DATABASES["default"]["CONN_HEALTH_CHECKS"] = True
+elif DEBUG:
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.sqlite3",
@@ -157,15 +166,11 @@ if DEBUG:
             "CONN_HEALTH_CHECKS": True,
         }
     }
-elif database_url:
-    DATABASES = {
-        "default": dj_database_url.parse(database_url, conn_max_age=600)
-    }
-    DATABASES["default"]["CONN_HEALTH_CHECKS"] = True
 else:
     raise ImproperlyConfigured(
-        "DATABASE_URL (or DATABASE_PUBLIC_URL) must be configured for the production database."
+        "DATABASE_URL must be configured for the production database."
     )
+
 
 # PASSWORD VALIDATION
 AUTH_PASSWORD_VALIDATORS = [
@@ -274,22 +279,6 @@ DATA_UPLOAD_MAX_MEMORY_SIZE = 5242880  # 5MB
 FILE_UPLOAD_PERMISSIONS = 0o644
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
-
-# REST FRAMEWORK AND JWT
-REST_FRAMEWORK = {
-    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
-    "DEFAULT_AUTHENTICATION_CLASSES": [
-        "rest_framework_simplejwt.authentication.JWTAuthentication",
-    ],
-}
-
-SIMPLE_JWT = {
-    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=60),
-    "REFRESH_TOKEN_LIFETIME": timedelta(days=15),
-}
-
-
-EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
 
 # PWA

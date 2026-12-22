@@ -1,6 +1,11 @@
-from django.test import TestCase, override_settings
-from django.contrib.auth import get_user_model
+from unittest.mock import Mock
 
+from allauth.account.adapter import get_adapter
+from django.test import RequestFactory, TestCase, override_settings
+from django.contrib.auth import get_user_model
+from django.urls import reverse
+
+from .core.adapters import UNMSMSocialAccountAdapter
 from .models import Course, CourseCareer, Grade, Professor, ProfessorCourse, StudentProfile
 
 
@@ -8,6 +13,46 @@ from .models import Course, CourseCareer, Grade, Professor, ProfessorCourse, Stu
     SECURE_SSL_REDIRECT=False,
 )
 class AuthenticationViewsTests(TestCase):
+    def test_authenticated_login_uses_post_login_redirect(self):
+        user = get_user_model().objects.create_user(username="redirect-user")
+        request = RequestFactory().get("/")
+        request.user = user
+        request.session = {}
+
+        self.assertEqual(
+            get_adapter(request).get_login_redirect_url(request),
+            reverse("post_login_redirect"),
+        )
+
+    def test_authenticated_home_and_login_page_render_without_redirecting(self):
+        user = get_user_model().objects.create_user(username="entry-redirect-user")
+        self.client.force_login(user)
+
+        for path in ("/", "/accounts/login/"):
+            with self.subTest(path=path):
+                response = self.client.get(path)
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(response, "Cerrar sesión")
+
+    def test_login_route_does_not_redirect_authenticated_user_to_professors(self):
+        user = get_user_model().objects.create_user(username="login-next-user")
+        self.client.force_login(user)
+
+        response = self.client.get("/accounts/login/?next=/mis-calificaciones/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Cerrar sesión")
+
+    def test_anonymous_login_route_passes_next_to_google_link(self):
+        response = self.client.get("/accounts/login/?next=/professors/")
+        home_response = self.client.get(response["Location"])
+
+        self.assertEqual(response["Location"], "/?next=%2Fprofessors%2F")
+        self.assertContains(
+            home_response,
+            'href="/accounts/google/login/?next=/professors/"',
+        )
+
     def test_home_page_renders_login_link_without_google_app_configuration(self):
         response = self.client.get("/")
 
@@ -18,8 +63,47 @@ class AuthenticationViewsTests(TestCase):
         self.assertNotContains(response, 'href="/login/"')
         self.assertNotContains(response, "Crear cuenta")
 
-    def test_authentication_routes_are_removed(self):
-        for path in ("/login/", "/accounts/login/", "/accounts/google/login/"):
+    def test_removed_local_login_route_and_login_redirect(self):
+        self.assertEqual(self.client.get("/login/").status_code, 404)
+
+        response = self.client.get("/accounts/login/")
+        self.assertRedirects(response, "/", fetch_redirect_response=False)
+
+    def test_social_login_reroutes_next_through_post_login_redirect(self):
+        request = RequestFactory().get("/")
+        sociallogin = Mock()
+        sociallogin.account.extra_data = {
+            "email": "student@unmsm.edu.pe",
+            "email_verified": True,
+        }
+        sociallogin.get_redirect_url.return_value = "/mis-calificaciones/"
+        sociallogin.state = {}
+
+        UNMSMSocialAccountAdapter().pre_social_login(request, sociallogin)
+
+        self.assertEqual(
+            sociallogin.state["next"],
+            "{}?next=%2Fmis-calificaciones%2F".format(
+                reverse("post_login_redirect")
+            ),
+        )
+
+    def test_login_required_protected_view_redirects_to_home_with_next(self):
+        response = self.client.get("/professors/")
+
+        self.assertEqual(
+            response["Location"],
+            "/?next=/professors/",
+        )
+
+    def test_password_and_code_registration_routes_are_removed(self):
+        for path in (
+            "/crear-cuenta/",
+            "/recuperar-contrasena/",
+            "/restablecer-contrasena/abc/token/",
+            "/api/token/",
+            "/api/token/refresh/",
+        ):
             with self.subTest(path=path):
                 self.assertEqual(self.client.get(path).status_code, 404)
 
@@ -40,26 +124,6 @@ class AuthenticationViewsTests(TestCase):
 
         self.assertRedirects(response, "/", fetch_redirect_response=False)
         self.assertFalse(response.wsgi_request.user.is_authenticated)
-
-    def test_password_and_code_registration_routes_are_removed(self):
-        for path in (
-            "/crear-cuenta/",
-            "/recuperar-contrasena/",
-            "/restablecer-contrasena/abc/token/",
-            "/api/token/",
-            "/api/token/refresh/",
-        ):
-            with self.subTest(path=path):
-                self.assertEqual(self.client.get(path).status_code, 404)
-
-    def test_login_required_remains_on_protected_views(self):
-        response = self.client.get("/professors/")
-
-        self.assertRedirects(
-            response,
-            "/accounts/login/?next=/professors/",
-            fetch_redirect_response=False,
-        )
 
 
 @override_settings(SECURE_SSL_REDIRECT=False)
@@ -143,6 +207,60 @@ class CareerCourseAccessTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
 
+    def test_completed_profile_skips_onboarding_and_opens_professors(self):
+        response = self.client.get("/completar-perfil/")
+
+        self.assertRedirects(
+            response,
+            "/professors/",
+            fetch_redirect_response=False,
+        )
+
+    def test_new_user_is_sent_to_career_form_then_professors(self):
+        new_user = get_user_model().objects.create_user(username="new-student")
+        self.client.force_login(new_user)
+
+        response = self.client.get(
+            "/post-login-redirect/?next=/mis-calificaciones/"
+        )
+        self.assertRedirects(
+            response,
+            "/completar-perfil/",
+            fetch_redirect_response=False,
+        )
+
+        response = self.client.post(
+            "/completar-perfil/",
+            {"career": "quimica"},
+        )
+
+        self.assertRedirects(
+            response,
+            "/professors/",
+            fetch_redirect_response=False,
+        )
+        self.assertEqual(new_user.student_profile.career, "quimica")
+
+    def test_returning_user_always_goes_to_professors_after_login(self):
+        response = self.client.get("/post-login-redirect/")
+        self.assertRedirects(
+            response,
+            "/professors/",
+            fetch_redirect_response=False,
+        )
+
+        response = self.client.get(
+            "/post-login-redirect/?next=/mis-calificaciones/"
+        )
+        self.assertRedirects(
+            response,
+            "/professors/",
+            fetch_redirect_response=False,
+        )
+
+        response = self.client.get("/")
+        self.assertEqual(response.status_code, 200)
+
     def test_missing_student_profile_redirects_to_completion(self):
         for user in (
             get_user_model().objects.create_user(username="no-student-profile"),
@@ -155,6 +273,7 @@ class CareerCourseAccessTests(TestCase):
                 "/professors/",
                 "/professors/{}/".format(self.professor.pk),
                 "/grade/create/{}/".format(self.chemistry_pc.pk),
+                "/mis-calificaciones/",
             ):
                 with self.subTest(user=user.username, path=path):
                     response = self.client.get(path)
@@ -163,6 +282,23 @@ class CareerCourseAccessTests(TestCase):
                         "/completar-perfil/",
                         fetch_redirect_response=False,
                     )
+
+        grade = self.create_grade(self.chemistry_pc, self.user)
+        user_without_profile = get_user_model().objects.create_user(
+            username="no-profile-grade-actions"
+        )
+        self.client.force_login(user_without_profile)
+        for path in (
+            "/grade/edit/{}/".format(grade.pk),
+            "/my-grades/delete/{}/".format(grade.pk),
+        ):
+            with self.subTest(path=path):
+                response = self.client.get(path)
+                self.assertRedirects(
+                    response,
+                    "/completar-perfil/",
+                    fetch_redirect_response=False,
+                )
 
     def test_comment_shows_author_career_and_handles_missing_author_profile(self):
         self.create_grade(self.chemistry_pc, self.user)

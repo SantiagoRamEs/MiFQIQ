@@ -4,7 +4,7 @@
 {% block title %}Mi FQIQ | Comunidad estudiantil{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/index.css' %}">
+<link rel="stylesheet" href="{% static 'css/index.css' %}?v=theme-dark-2">
 {% endblock %}
 
 {% block content %}
@@ -20,8 +20,8 @@
 
     <section class="home-hero">
         <div class="hero-copy">
-            <p class="hero-eyebrow">Comunidad estudiantil UNMSM</p>
-            <h2>Bienvenido a <span>Mi FQIQ</span></h2>
+
+            <h2>Bienvenido <br>a <span>Mi FQIQ</span></h2>
             <p class="hero-description">
                 Conoce las experiencias de otros estudiantes, consulta información de tus docentes y comparte tu opinión
                 para construir una comunidad académica más informada.
@@ -30,7 +30,8 @@
                 {% if user.is_authenticated %}
                 <a class="home-button home-button-primary" href="{% url 'professors' %}">Explorar profesores</a>
                 {% else %}
-                <a class="home-button home-button-primary" href="{% url 'google_login' %}">
+                <a class="home-button home-button-highlight"
+                    href="{% url 'google_login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">
                     <img src="{% static 'img/icono_google.png' %}" alt="" aria-hidden="true">
                     Iniciar sesión con Google
                 </a>

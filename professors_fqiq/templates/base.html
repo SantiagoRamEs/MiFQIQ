@@ -5,8 +5,9 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
     <link rel="icon" href="{% static 'images/icons/icon-192x192.png' %}" type="image/x-icon">
-    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+    <link rel="stylesheet" href="{% static 'css/base.css' %}?v=footer-partners-2">
     {% block extra_css %}{% endblock %}
 
     <title>{% block title %}MI FQIQ{% endblock %}</title>
@@ -17,21 +18,22 @@
 
     {% load pwa %}
     {% progressive_web_app_meta %}
+    <meta name="theme-color" content="#0B1116">
 </head>
 
 <body>
 
     <header class="barra">
-        <nav class="nav-menu">
-            <button class="menu-toggle" aria-label="Toggle menu">
-                <span class="bar"></span>
+        <nav class="nav-menu" aria-label="Navegación principal">
+            <button class="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false"
+                aria-controls="primary-navigation">
                 <span class="bar"></span>
                 <span class="bar"></span>
                 <span class="bar"></span>
             </button>
-            <ul class="nav-list">
-                {% if user.is_authenticated %}
+            <ul class="nav-list" id="primary-navigation" hidden>
                 <li><a href="/">Inicio</a></li>
+                {% if user.is_authenticated %}
                 <li><a href="/professors/">Profesores</a></li>
                 <li><a href="/mis-calificaciones/">Mis calificaciones</a></li>
                 <li>
@@ -40,34 +42,70 @@
                         <button class="nav-logout-button" type="submit">Cerrar sesión</button>
                     </form>
                 </li>
-                {% else %}
-                <li><a href="/">Inicio</a></li>
                 {% endif %}
             </ul>
         </nav>
-        {% if user.is_authenticated %}
-        <h1><a class="mi-fqiq" href="/professors/">MI FQIQ</a></h1>
-        <h3 class="saludo">Hola, {{ user.first_name|truncatewords:1 }}</h3>
-        {% else %}
-        <h1><a class="mi-fqiq" href="/">MI FQIQ</a></h1>
-        {% endif%}
-
+        <h1 class="header-brand"><a class="mi-fqiq" href="/">MiFQIQ</a></h1>
+        <div class="header-account">
+            {% if user.is_authenticated %}
+            <p class="saludo">Hola, {{ user.first_name|truncatewords:1 }}</p>
+            {% endif %}
+        </div>
     </header>
 
     <main class="main-content">
         {% block content %}{% endblock %}
     </main>
 
-    <script src="{% static 'javascript/nav.js' %}"></script>
+    <script src="{% static 'javascript/nav.js' %}?v=nav-menu-1"></script>
     {% block extra_js %}{% endblock %}
     <footer class="acercade">
-        <h3 class="title-footer">SOBRE <b>MI FQIQ</b></h3>
-        <p class="sobre-mifqiq">
-            MI FQIQ es un proyecto académico desarrollado por estudiantes de la Facultad de Química e Ingeniería
-            Química de la UNMSM, cuyo objetivo es brindar información útil sobre la experiencia docente desde la
-            perspectiva
-            estudiantil.
-        </p>
+
+        <section class="footer-info">
+
+            <div class="content-sobre">
+                <h3 class="title-footer">SOBRE <b>MI FQIQ</b></h3>
+
+                <div class="content-global-footer">
+
+                    <p class="sobre-mifqiq">
+                        Mi FQIQ es un proyecto académico desarrollado Chupetines FQIQ, estudiantes de la Facultad de
+                        Química
+                        e Ingeniería
+                        Química de la UNMSM, cuyo objetivo es brindar información útil sobre la experiencia docente
+                        desde la
+                        perspectiva estudiantil.
+                    </p>
+
+                </div>
+            </div>
+            <section class="footer-collaboration" aria-labelledby="footer-collaboration-title">
+                <div class="desarrollado-por">
+                    <h4 class="footer-collaboration-title" id="footer-collaboration-title">Proyecto desarrollado por:
+                    </h4>
+                    <div class="footer-collaboration-logo">
+                        <img src="{% static 'img/logo-chupetines.png' %}"
+                            alt="Logo de INAQUIA, Centro Federado de la FQIQ" loading="lazy" decoding="async">
+                    </div>
+                </div>
+                <div class="colaboradores">
+                    <h4 class="footer-collaboration-title" id="footer-collaboration-title">En colaboración con:</h4>
+                    <div class="footer-collaboration-logos">
+
+                        <div class="footer-collaboration-logo">
+                            <img src="{% static 'img/koalisyon.png' %}"
+                                alt="Logo de Koalisyon, Tercio Estudiantil de la FQIQ" loading="lazy" decoding="async">
+                        </div>
+                        <div class="footer-collaboration-logo">
+                            <img src="{% static 'img/inquia-logo.jpeg' %}"
+                                alt="Logo de INAQUIA, Centro Federado de la FQIQ" loading="lazy" decoding="async">
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+        </section>
+
         <p class="copy">&copy; 2026 Mi FQIQ. Todos los derechos reservados.</p>
     </footer>
 </body>

@@ -1,15 +1,46 @@
+from functools import wraps
+from urllib.parse import urlencode
+
 from django.contrib.auth import get_user_model, logout
+from django.contrib.auth import REDIRECT_FIELD_NAME
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.conf import settings
 from django.core.mail import send_mail
 from django.db.models import Avg, Count, Prefetch
 from django.shortcuts import render, redirect, get_object_or_404
+from django.urls import reverse
 from django.views.decorators.http import require_POST
 from .forms import GradeForm, ProfessorSuggestionForm
 from .models import Professor, Grade, ProfessorCourse, Course, StudentProfile
 
 User = get_user_model()
+
+
+def _student_profile_for(user):
+    try:
+        return user.student_profile
+    except StudentProfile.DoesNotExist:
+        return None
+
+
+def _has_selected_career(user):
+    profile = _student_profile_for(user)
+    return bool(
+        profile
+        and profile.career in {value for value, _ in StudentProfile.CAREER_CHOICES}
+    )
+
+
+def career_required(view_func):
+    @login_required
+    @wraps(view_func)
+    def wrapped_view(request, *args, **kwargs):
+        if not _has_selected_career(request.user):
+            return redirect("completar_perfil")
+        return view_func(request, *args, **kwargs)
+
+    return wrapped_view
 
 
 def _visible_courses_for(user):
@@ -25,14 +56,33 @@ def _visible_courses_for(user):
 # Create your views here.}
 @login_required
 def completar_perfil(request):
-    if hasattr(request.user, "student_profile"):
-        return redirect("home")
+    profile = _student_profile_for(request.user)
+    careers = dict(StudentProfile.CAREER_CHOICES)
+    if _has_selected_career(request.user):
+        return redirect("professors")
     if request.method == "POST":
-        StudentProfile.objects.create(user=request.user, career=request.POST["career"])
+        career = request.POST.get("career")
+        if career not in careers:
+            return render(
+                request,
+                "completar_perfil.html",
+                {
+                    "careers": StudentProfile.CAREER_CHOICES,
+                    "career_error": "Selecciona una carrera válida.",
+                },
+                status=400,
+            )
+        if profile is None:
+            StudentProfile.objects.create(user=request.user, career=career)
+        else:
+            profile.career = career
+            profile.save(update_fields=["career"])
         return redirect("professors")
     return render(request, "completar_perfil.html",
                   {"careers": StudentProfile.CAREER_CHOICES})
-@login_required
+
+
+@career_required
 def my_grades(request):
 
     grades = (
@@ -50,7 +100,7 @@ def my_grades(request):
     })
 
 
-@login_required
+@career_required
 def view_professors(request):
     visible_courses = _visible_courses_for(request.user)
     if visible_courses is None:
@@ -102,8 +152,27 @@ def view_professors(request):
         'professors': professors,
     })
 
+@login_required
+def post_login_redirect(request):
+    if not _has_selected_career(request.user):
+        return redirect("completar_perfil")
+    return redirect("professors")
+
+
+def account_login_redirect(request):
+    if request.user.is_authenticated:
+        return home_view(request)
+
+    next_url = request.GET.get(REDIRECT_FIELD_NAME)
+    if next_url:
+        return redirect(f"{reverse('home')}?{urlencode({REDIRECT_FIELD_NAME: next_url})}")
+    return redirect("home")
+
+
 def home_view(request):
-    return render(request, "index.html")
+    return render(request, "index.html", {
+        REDIRECT_FIELD_NAME: request.GET.get(REDIRECT_FIELD_NAME, ""),
+    })
 
 
 @require_POST
@@ -119,7 +188,7 @@ def form_valid(self, form):
     return super().form_valid(form)
 
 #CREAR UNA CALIFICACIÓN          
-@login_required
+@career_required
 def create_grade(request, pc_id):
     visible_courses = _visible_courses_for(request.user)
     if visible_courses is None:
@@ -164,7 +233,7 @@ def create_grade(request, pc_id):
 
 
 #PERFIL DE PROFESOR
-@login_required
+@career_required
 def profile_professor(request, pk):
     visible_courses = _visible_courses_for(request.user)
     if visible_courses is None:
@@ -243,7 +312,7 @@ def profile_professor(request, pk):
         "has_comments": grades_with_comments.exists()
     })
 
-@login_required
+@career_required
 def edit_grade(request, grade_id):
 
     grade = get_object_or_404(
@@ -271,7 +340,7 @@ def edit_grade(request, grade_id):
         'course': course
     })
 
-@login_required
+@career_required
 def delete_grade(request, grade_id):
     grade = get_object_or_404(Grade, id=grade_id, user=request.user)
 

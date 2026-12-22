@@ -16,7 +16,7 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
-from professors_fqiq import urls
+from professors_fqiq import urls, views as professor_views
 from django.conf import settings
 from django.conf.urls.static import static
 from django.views.generic import RedirectView
@@ -28,7 +28,11 @@ urlpatterns = [
     path('',include('pwa.urls')),
 
 
-    path("accounts/login/", RedirectView.as_view(url="/", query_string=False)),
+    path(
+        "accounts/login/",
+        professor_views.account_login_redirect,
+        name="account_login_redirect",
+    ),
     path("accounts/signup/", RedirectView.as_view(url="/", query_string=False)),
     path("accounts/", include("allauth.urls")),
 ]

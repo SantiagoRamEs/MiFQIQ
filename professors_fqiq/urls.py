@@ -17,6 +17,7 @@ router.register(r"Grade", views.GradeViewSet)
 
 urlpatterns =[
     path('', views.home_view, name='home'),
+    path("post-login-redirect/", views.post_login_redirect, name="post_login_redirect"),
     path('logout/', views.logout_view, name='logout'),
 
     path('professors/', views.view_professors, name = 'professors'),
@@ -29,15 +30,5 @@ urlpatterns =[
     
     path('mis-calificaciones/', views.my_grades, name = 'my_grades'),
     path('my-grades/delete/<int:grade_id>/', views.delete_grade, name='delete_grade'),
-
-
-    #API
-    path('api/', include(router.urls)),
-
-    
-    #DOCUMENTATION
-    path('api/schema/', SpectacularAPIView.as_view(), name='schema'),
-    path('api/docs/', SpectacularSwaggerView.as_view(url_name='schema'), name='swagger-ui'),
-    path('api/redoc/', SpectacularRedocView.as_view(url_name='schema'), name='redoc'),
 
 ]

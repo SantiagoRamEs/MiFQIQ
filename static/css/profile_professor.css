@@ -3,7 +3,7 @@
   max-width: 1200px;
   margin: auto;
   padding: 20px 14px;
-  color: #00356d;
+  color: var(--text-primary);
 }
 
 /* CABECERA DE PERFIL */
@@ -23,7 +23,9 @@
   box-sizing: border-box;
   width: 100%;
   max-width: 420px;
-  background: #ffffff1d;
+  background-color: var(--bg-surface);
+  background-image: var(--gradient-surface);
+  border: 1px solid var(--border-strong);
   padding: 10px 14px;
   border-radius: 20px;
 }
@@ -40,18 +42,18 @@
 }
 
 .name {
-  color: #f1f1f1;
+  color: var(--text-primary);
   font-size: 16pt;
 }
 
 .courses {
-  color: #f1f1f1;
+  color: var(--text-secondary);
   font-size: 10pt;
 }
 
 /* FILAS DE CALIFICACIÓN */
 .rating-row {
-  color: #f1f1f1;
+  color: var(--text-secondary);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -75,12 +77,12 @@
   gap: 4px;
   font-size: 14pt;
   font-weight: 400;
-  color: #f2a900;
+  color: var(--color-warning-orange);
 }
 
 .rating-number {
   font-size: 11px;
-  color: #888;
+  color: var(--text-muted);
 }
 
 /* COMENTARIOS */
@@ -97,32 +99,36 @@
   gap: 12px;
   max-height: 460px;
   overflow-y: auto;
-  border: #f1f1f1 solid 1px;
+  border: 1px solid var(--border-color);
   border-radius: 10px;
   padding: 5px;
 }
 
 /* TARJETA DE COMENTARIO */
 .comment {
-  background-color: #ffffff1d;
+  background-color: var(--bg-surface);
+  background-image: var(--gradient-surface);
+  border: 1px solid var(--border-color);
   border-radius: 12px;
   padding: 12px 14px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+  box-shadow: var(--shadow-sm);
 }
 
 .no-comments {
-  color: #f1f1f1f1;
+  color: var(--text-secondary);
   text-align: center;
   font-size: 12pt;
-  background-color: #ffffff1d;
+  background-color: var(--bg-surface);
+  background-image: var(--gradient-surface);
+  border: 1px solid var(--border-color);
   border-radius: 12px;
   padding: 12px 14px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+  box-shadow: var(--shadow-sm);
 }
 
 h4,
 h3 {
-  color: #ffae00;
+  color: var(--color-primary-text);
   text-align: center;
   margin: 10px 20px;
 }
@@ -135,17 +141,18 @@ h3 {
   gap: 8px;
   font-size: 11pt;
   font-weight: 600;
-  color: #f1f1f1;
+  color: var(--text-primary);
   margin-bottom: 6px;
 }
 
 .career-badge {
   display: inline-block;
   padding: 2px 8px;
-  border: 1px solid rgba(241, 241, 241, 0.22);
+  border: 1px solid var(--color-primary-text);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  color: #d0d5dc;
+  background-color: var(--color-primary-soft);
+  background-image: none;
+  color: var(--color-primary-text);
   font-size: 8.5pt;
   font-weight: 400;
 }
@@ -155,7 +162,7 @@ h3 {
   font-size: 11pt;
   font-weight: 400;
   margin-bottom: 8px;
-  color: #f1f1f1;
+  color: var(--text-primary);
 }
 
 /* FOOTER */
@@ -163,11 +170,11 @@ h3 {
   display: flex;
   justify-content: space-between;
   font-size: 9.5pt;
-  color: #888; /* más disimulado */
+  color: var(--text-muted);
 }
 
 .comments-box {
-  scrollbar-color: #444 #ffffff1d;
+  scrollbar-color: var(--text-muted) var(--bg-surface);
   scrollbar-width: thin;
   scroll-padding-left: 20px;
 }
@@ -190,15 +197,30 @@ h3 {
 .courses-grid {
   display: flex;
   flex-wrap: wrap;
+  justify-content: space-around;
   gap: 15px;
 }
 
 .course-card {
-  width: 260px;
+  box-sizing: border-box;
+  width: 300px;
   max-width: 100%;
-  background: #ffffff1d;
+  background-color: var(--bg-surface);
+  background-image: var(--gradient-surface);
+  border: 1px solid var(--border-strong);
   padding: 16px;
   border-radius: 16px;
+  transition:
+    background-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.course-card:hover {
+  background-color: var(--bg-surface-hover);
+  background-image: none;
+  box-shadow: var(--shadow-glow);
+  transform: translateY(-2px);
 }
 
 /* BOTONES */
@@ -211,20 +233,32 @@ h3 {
   border-radius: 20px;
   text-decoration: none;
   font-size: 10.5pt;
+  cursor: pointer;
+  transition:
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.btn-rate:hover,
+.btn-edit:hover {
+  box-shadow: var(--shadow-glow);
+  transform: translateY(-1px);
 }
 
 .btn-rate {
-  background: #f2a900;
-  color: white;
+  background-color: var(--color-highlight-yellow);
+  background-image: var(--gradient-highlight);
+  color: var(--text-on-highlight);
 }
 
 .btn-edit {
-  background: #4caf50;
-  color: white;
+  background-color: var(--color-secondary);
+  background-image: var(--gradient-secondary);
+  color: var(--text-on-brand);
 }
 
 .evaluations {
-  color: #f1f1f1;
+  color: var(--text-secondary);
   text-align: center;
   margin-top: 8px;
   font-size: 10pt;

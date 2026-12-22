@@ -4,12 +4,14 @@ h3 {
   margin: 0;
   font-size: 20px;
   font-weight: 800;
-  color: #ffae00;
+  color: var(--color-primary-text);
 }
 
 .container {
   box-sizing: border-box;
-  margin: 20px;
+  width: min(100%, 1180px);
+  margin: 20px auto;
+  padding: 0 12px;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-evenly;
@@ -17,16 +19,16 @@ h3 {
   align-items: center;
 }
 .search {
-  background-color: #f1f1f1f1;
-  color: #00356d;
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
   box-sizing: border-box;
-  width: 280px;
+  width: min(280px, 100%);
   padding: 15px 20px;
   margin: auto;
-  border: none;
+  border: 1px solid var(--border-color);
   border-radius: 25px;
   background-repeat: no-repeat;
-  box-shadow: 5px 5px 10px #00356d6c;
+  box-shadow: var(--shadow-sm);
 }
 .cards {
   display: flex;
@@ -34,24 +36,39 @@ h3 {
   justify-content: space-around;
   margin: 10px;
   gap: 20px;
+  width: min(100% - 24px, 1180px);
+  box-sizing: border-box;
 }
 .horizontal-card {
-  width: 100%;
-  width: 350px;
+  box-sizing: border-box;
+  width: min(100%, 350px);
   padding: 15px;
-  background: #ffffff1d;
+  background-color: var(--bg-surface);
+  background-image: var(--gradient-surface);
+  border: 1px solid var(--border-strong);
   border-radius: 20px;
-  box-shadow: 5px 5px 5px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--shadow-sm);
+  transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.horizontal-card:hover {
+  background-color: var(--bg-surface-hover);
+  background-image: none;
+  box-shadow: var(--shadow-glow);
+  transform: translateY(-2px);
 }
 @media (max-width: 750px) {
   .horizontal-card {
-    width: 300px;
+    width: min(100%, 350px);
   }
 }
 
-.photo-container :hover {
-  scale: 1.08;
-  transition: 0.5s;
+.photo-container img {
+  transition: transform 0.2s ease;
+}
+
+.photo-container img:hover {
+  transform: scale(1.05);
 }
 
 .horizontal-link {
@@ -73,7 +90,7 @@ h3 {
 }
 
 .name {
-  color: #f1f1f1;
+  color: var(--text-primary);
   text-align: center;
   font-size: 13pt;
   font-weight: 800;
@@ -86,7 +103,7 @@ h3 {
 
 .cursos {
   font-size: 10pt;
-  color: #f1f1f1;
+  color: var(--text-secondary);
   margin: 6px 0;
   text-align: justify;
   padding: 0 15px;
@@ -96,7 +113,7 @@ h3 {
   text-align: center;
   margin-top: 8px;
   font-size: 10pt;
-  color: #ffae00;
+  color: var(--color-warning-orange);
 }
 
 .general-rating .avg {
@@ -106,7 +123,7 @@ h3 {
 
 .alternative,
 .agregar-prof {
-  color: #f1f1f1f1;
+  color: var(--text-secondary);
   text-align: center;
   margin: 5px;
 }

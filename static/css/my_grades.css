@@ -1,4 +1,6 @@
 .my_grades {
+  box-sizing: border-box;
+  width: min(100%, 980px);
   padding: 0;
   margin: 0;
 }
@@ -7,27 +9,37 @@
 .title {
   font-size: 20pt;
   text-align: center;
-  color: #ffae00;
+  color: var(--color-primary-text);
 }
 
 /* TABLA */
+.table-container {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+}
+
 table {
+  width: 100%;
+  min-width: 600px;
   margin: 0px;
-  background-color: #ffffff1d;
+  background-color: var(--bg-surface);
+  background-image: var(--gradient-surface);
   border-radius: 16px;
   padding: 0px;
   border-collapse: collapse;
-  overflow-x: auto;
 }
 
 /* CABECERA */
 thead {
-  background-color: #ffffff1d;
+  background-color: var(--bg-elevated);
+  background-image: none;
 }
 
 th {
   font-size: 11pt;
-  color: #f1f1f1f1;
+  color: var(--text-secondary);
   padding: 10px;
   text-align: center;
 }
@@ -40,19 +52,22 @@ tr {
   align-items: center;
 }
 td {
-  width: 320px;
   padding: 10px;
   font-size: 10pt;
-  border-top: 1px solid #eee;
+  border-top: 1px solid var(--border-color);
   vertical-align: middle;
   text-align: justify;
   justify-content: center;
 }
 
+tbody tr:hover {
+  background-color: var(--bg-surface-hover);
+}
+
 /* LINKS */
 .name {
   text-decoration: none;
-  color: #f1f1f1f1;
+  color: var(--text-primary);
   font-weight: 500;
 }
 
@@ -61,7 +76,7 @@ td {
 }
 
 .course {
-  color: #f1f1f1f1;
+  color: var(--text-secondary);
 }
 
 /* ACCIONES */
@@ -83,49 +98,53 @@ td {
   font-size: 10pt;
   padding: 5px 10px;
   border-radius: 12px;
-  background-color: #00356d;
-  color: white;
+  background-color: var(--color-primary);
+  background-image: var(--gradient-primary);
+  color: var(--text-on-brand);
 }
 
 .btn-edit:hover {
-  background-color: #00264d;
+  background-color: var(--color-primary-hover);
+  background-image: var(--gradient-primary-hover);
 }
 
 .btn-delete {
-  color: white;
-  background-color: #d11a2a;
-  border: none;
+  color: var(--status-error);
+  background-color: var(--status-error-soft);
+  background-image: none;
+  border: 1px solid var(--status-error);
   padding: 5px 10px;
   border-radius: 12px;
   cursor: pointer;
 }
 
 .btn-delete:hover {
-  background-color: #a50f1d;
+  color: var(--text-on-highlight);
+  background-color: var(--status-error);
+  border-color: var(--status-error);
 }
 
 /* MENSAJE VACÍO */
 .no-grades {
-  color: #fffff1;
+  color: var(--text-secondary);
   text-align: center;
   font-size: 12pt;
   margin-top: 20px;
 }
 .link-professors {
-  color: #fffff1;
+  color: var(--color-primary-text);
 }
 
 @media (max-width: 490px) {
   .my_grades {
-    box-sizing: border-box;
-    width: 380px;
-    padding: 20px;
+    width: 100%;
+    padding: 12px;
   }
 
   td,
   th {
     font-size: 9pt;
-    width: 120;
+    white-space: normal;
   }
   .actions-container {
     display: flex;

@@ -4,7 +4,7 @@
 {% block title %}Completa tu perfil | Mi FQIQ{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/index.css' %}">
+<link rel="stylesheet" href="{% static 'css/index.css' %}?v=theme-dark-2">
 {% endblock %}
 
 {% block content %}
@@ -15,6 +15,10 @@
 
         <form method="post">
             {% csrf_token %}
+
+            {% if career_error %}
+            <p class="error-message" role="alert">{{ career_error }}</p>
+            {% endif %}
 
             <label for="career">Carrera</label>
             <select name="career" id="career" required>

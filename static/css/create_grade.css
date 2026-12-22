@@ -1,5 +1,7 @@
 /* CONTENEDOR GENERAL */
 .container {
+  box-sizing: border-box;
+  width: min(100%, 1120px);
   margin: 0 auto;
   padding: 20px 16px;
   display: flex;
@@ -9,8 +11,8 @@
 }
 
 .description-container {
-  width: 500px;
-  color: #f1f1f1f1;
+  width: min(100%, 500px);
+  color: var(--text-secondary);
 }
 
 .califica-a,
@@ -20,7 +22,7 @@
 }
 
 .link-description {
-  color: #f1f1f1f1;
+  color: var(--color-primary-text);
 }
 
 .note {
@@ -37,17 +39,20 @@
 .info-container {
   padding: 15px;
   padding-bottom: 0;
-  color: #f1f1f1f1;
+  color: var(--text-primary);
 }
 
 /* FORMULARIO COMO TARJETA */
 .form-card {
-  width: 400px;
-  background: white;
+  box-sizing: border-box;
+  width: min(100%, 400px);
+  background-color: var(--bg-surface);
+  background-image: var(--gradient-surface);
   text-align: center;
   padding: 24px;
   border-radius: 16px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--border-color);
 }
 
 /* GRUPOS */
@@ -61,7 +66,7 @@
 form label {
   font-size: 13pt;
   font-weight: 800;
-  color: #f1f1f1;
+  color: var(--text-primary);
   margin-bottom: 8px;
 }
 
@@ -71,42 +76,46 @@ form {
   padding: 12px;
   border-radius: 10px;
   font-size: 11pt;
-  border: 1px solid #ccc;
+  border: 1px solid var(--border-color);
 }
 
 .form-card {
-  box-sizing: border-box;
-  background-color: #ffffff1d;
+  max-width: 100%;
 }
 
 textarea {
-  color: #f1f1f1f1;
-  width: 90%;
+  color: var(--text-primary);
+  box-sizing: border-box;
+  width: 100%;
   height: 50px;
   padding: 12px;
   margin: auto;
   border-radius: 10px;
   font-size: 11pt;
-  border: 1px solid #ccc;
+  border: 1px solid var(--border-color);
   field-sizing: content;
-  background-color: #ffffff2e;
+  background-color: var(--bg-surface);
+  background-image: none;
 }
 
 /* BOTÓN */
 .btn-submit {
-  background-color: #007bff;
-  color: white;
+  background-color: var(--color-primary);
+  background-image: var(--gradient-primary);
+  color: var(--text-on-brand);
   padding: 14px;
   width: 100%;
   border: none;
   border-radius: 25px;
   font-size: 15px;
   cursor: pointer;
-  transition: background-color 0.3s ease;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 .btn-submit:hover {
-  background-color: #0056b3;
+  background-color: var(--color-primary-hover);
+  background-image: var(--gradient-primary-hover);
+  box-shadow: var(--shadow-glow);
 }
 
 /* ESTRELLAS */
@@ -120,7 +129,7 @@ textarea {
   font-size: 28px;
   cursor: pointer;
   transition: transform 0.1s;
-  color: #ffae00;
+  color: var(--color-highlight-yellow);
 }
 
 .star-rating span:hover {
@@ -137,14 +146,10 @@ textarea {
 }
 @media (max-width: 750px) {
   .form-card {
-    box-sizing: border-box;
-    width: 340px;
-  }
-  textarea {
-    width: 275px;
+    width: 100%;
   }
 
   .description-container {
-    width: 340px;
+    width: 100%;
   }
 }
